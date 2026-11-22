@@ -55,9 +55,24 @@ example : (∃ x, P x ∨ Q x) ↔ (∃ x, P x) ∨ (∃ x, Q x) :=
 /- Cantor theorem -/
 
 /- 2^α ≃ α → Prop (at least classicaly) -/
+
+theorem aux: ∀ (p:Prop), (¬ p <-> p) -> False := 
+  fun p ⟨h1, h2⟩  => 
+    let pnp :=Classical.em p
+    Or.elim pnp 
+      (fun hp => (h2 hp) hp )
+      (fun hnp => hnp (h1 hnp)) 
+
 theorem cantor (f : α → (α → Prop)) :
- ¬∀ S : α → Prop, ∃ x : α, ∀ y : α, S y ↔ f x y :=
-  sorry
+¬∀ S : α → Prop, ∃ x : α, ∀ y : α, S y ↔ f x y :=
+fun h => 
+     let R := λ x:α => ¬ f x x
+     let ⟨r, hr⟩ := h R 
+     have hn := hr r
+     aux (f r r) hn 
+   
+   
+
 
 /- Classical logic -/
 
@@ -246,7 +261,8 @@ example (x : α) (h : p) : x = x ∧ p := by
 # Exercises
 -/
 section hw
-  example : ∀ p q : Prop, p ∧ q ↔ ∀ r : Prop, (p → q → r) → r :=
+  example : ∀ p q : Prop, p ∧ q ↔ ∀ r : Prop, (p → q → r) → r := by
+    cases m
     sorry
 
   example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r :=
