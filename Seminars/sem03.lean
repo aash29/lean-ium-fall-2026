@@ -18,7 +18,7 @@ example : (∀ x : α, P x) ∨ (∀ x : α, Q x) → ∀ x : α, P x ∨ Q x  :
 
 
 
- 
+
 example : (∀ (x : α), P x ∧ Q x) ↔ (∀ x : α, P x) ∧ (∀ x : α, Q x) :=
   ⟨ fun  h  => ⟨ fun x => (h x).1 , fun x => (h x).2⟩,
     fun  h  =>  (fun x =>  (And.intro (h.left x) (h.right x)))
@@ -56,22 +56,22 @@ example : (∃ x, P x ∨ Q x) ↔ (∃ x, P x) ∨ (∃ x, Q x) :=
 
 /- 2^α ≃ α → Prop (at least classicaly) -/
 
-theorem aux: ∀ (p:Prop), (¬ p <-> p) -> False := 
-  fun p ⟨h1, h2⟩  => 
+theorem aux: ∀ (p:Prop), (¬ p <-> p) -> False :=
+  fun p ⟨h1, h2⟩  =>
     let pnp :=Classical.em p
-    Or.elim pnp 
+    Or.elim pnp
       (fun hp => (h2 hp) hp )
-      (fun hnp => hnp (h1 hnp)) 
+      (fun hnp => hnp (h1 hnp))
 
 theorem cantor (f : α → (α → Prop)) :
 ¬∀ S : α → Prop, ∃ x : α, ∀ y : α, S y ↔ f x y :=
-fun h => 
+fun h =>
      let R := λ x:α => ¬ f x x
-     let ⟨r, hr⟩ := h R 
+     let ⟨r, hr⟩ := h R
      have hn := hr r
-     aux (f r r) hn 
-   
-   
+     aux (f r r) hn
+
+
 
 
 /- Classical logic -/
@@ -178,7 +178,12 @@ example : (p ∧ q) ∨ (p ∧ r) → p ∧ (q ∨ r) := by
       assumption
 
 example : p ∨ q → ¬ (¬ p ∧ ¬ q) := by
-  sorry
+  intro hpoq
+  intro hnpnq
+  cases hpoq with
+  |inl hp => exact hnpnq.1 hp
+  |inr hq => exact hnpnq.2 hq
+
 
 example : (∀ x : α, P x) ∨ (∀ x : α, Q x) → ∀ x : α, P x ∨ Q x  := by
   intro h x
@@ -262,8 +267,18 @@ example (x : α) (h : p) : x = x ∧ p := by
 -/
 section hw
   example : ∀ p q : Prop, p ∧ q ↔ ∀ r : Prop, (p → q → r) → r := by
-    cases m
-    sorry
+    intro p q
+    constructor
+    ·  intro hpq r hpqr
+       have hqr:q->r := hpqr hpq.left
+       have hr := hqr hpq.right
+       assumption
+    · intro h1
+      let r := p ∧ q
+      have h2 := h1 (p ∧ q)
+      apply h2
+      intro hp hq
+      exact ⟨ hp, hq ⟩
 
   example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r :=
     sorry
