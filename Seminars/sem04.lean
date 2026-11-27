@@ -258,10 +258,12 @@ section hw
 
   /- Define the type of propositional formulas:
     if φ and ψ are formulas, so are φ → ψ -/
-  inductive Form : Type where
+  inductive Form : Type wherefit
+    |mk : Form → Form → (Form → Form)
 
   /- Define a boolean evaluation of a formula -/
-  def eval (v : Var → Bool) (φ : Form) : Bool := sorry
+  def eval (v : Var → Bool) (φ : Form) : Bool :=
+
 
 
   /- Define an interpretation of a formula as Prop -/
