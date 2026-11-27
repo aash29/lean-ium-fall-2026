@@ -4,6 +4,14 @@ Quantifiers, tactics
 -/
 
 /- Universal Quantifier -/
+
+set_option profiler true
+set_option profiler.threshold 100   -- only report things over 100ms
+
+set_option maxHeartbeats 10000     -- default 200000; lower = fail faster
+set_option maxRecDepth 512
+
+
 variable (α : Type) (P Q : α → Prop)
 
 #check ∀ (x : α), P x
@@ -235,9 +243,22 @@ example (p q r : Prop) (hp : p) (hq : q) (hr : r) :
 
 example (p q r : Prop) (hp : p) :
   (p ∨ q ∨ r) ∧ (q ∨ p ∨ r) ∧ (q ∨ r ∨ p) := by
-  sorry
+  repeat (any_goals (first
+    | apply And.intro
+    | (apply Or.inl; assumption)
+    | apply Or.inr
+    | assumption))
+
+example (p q r : Prop) (hr : r) :
+  (p ∨ q ∨ r) := by
+  repeat (any_goals  (first | ( apply Or.inl; assumption) | apply Or.inr| assumption) ) 
+
+
+
+  
 
 /- Make your own tactic -/
+
 
 -- Define a new tactic notation
 syntax "triv" : tactic
@@ -280,11 +301,37 @@ section hw
       intro hp hq
       exact ⟨ hp, hq ⟩
 
-  example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r :=
-    sorry
+  example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r := by
+    intro p q 
+    constructor 
+    ·  intro hpoq
+       intro r
+       cases hpoq
+       case inl hp =>
+         intro hpr hqr 
+         exact hpr hp
+       case inr hq =>
+         intro hpr hqr
+         exact hqr hq
+    ·  intro h
+       apply h (p ∨ q)
+       · intro hp; exact Or.inl hp
+       · intro hq; exact Or.inr hq
 
-  example : (∃ x : α, P x) ↔ ∀ r : Prop, (∀ x : α, P x → r) → r :=
-    sorry
+       
+       
+       
+  
+  example : (∃ x : α, P x) ↔ ∀ r : Prop, (∀ x : α, P x → r) → r := by
+    constructor 
+    · intro ⟨x, Px⟩
+      intro r h
+      exact (h x) Px
+    · intro h
+      apply h (∃ x, P x)
+      intro h1 Ph1 
+      exact ⟨h1, Ph1⟩ 
+           
 
   theorem knaster_tarski
     (R : α → α → Prop)
